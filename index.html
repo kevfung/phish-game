@@ -1414,7 +1414,7 @@
       // MINIMAL BULLETS
       forensicList.innerHTML = '';
       const classification = c.kind === 'qr'
-        ? (c.isPhish ? '⚠️ SUSPICIOUS QR DESTINATION' : '🛡️ SCHOOL QR DESTINATION')
+        ? (c.isPhish ? '⚠️ SUSPICIOUS QR DESTINATION' : '🛡️ LEGITIMATE QR DESTINATION')
         : (c.isPhish ? '⚠️ PHISHING THREAT' : '🛡️ LEGITIMATE SAFE EMAIL');
       const groundTruthItem = document.createElement('div');
       groundTruthItem.className = 'flex items-center gap-2 font-mono font-bold text-slate-200 border-b border-slate-800 pb-1.5';

@@ -234,7 +234,7 @@
         "email": "support@fedex.com",
         "subject": "Delivery Failed: Action Needed for {{orderId}}",
         "body": "Your package was scheduled to be delivered today.\n\nTracking number {{orderId}}.",
-        "linkText": "Please rescheduled your delivery.",
+        "linkText": "Please reschedule your delivery.",
         "linkUrl": "https://fedex.com/schedule/{{orderId}}",
         "reasons": [
           "Legitimate delivery failure notice from fedex.com",
@@ -259,7 +259,7 @@
         "name": "Discord Trust & Safety",
         "email": "support@support.discord.com",
         "subject": "Urgent: Suspicious activity detected on your Discord account",
-        "body": "Hello User,\n\nWe detected an unauthorized login attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on {{todayDateText}}. To protect your account, we have temporarily restricted your access.\n\nIf you did not attempt this login, please click the link above immediately to secure your account and update your credentials.\n\nThe Discord Safety Team",
+        "body": "Hello User,\n\nWe detected an unauthorized login attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on {{todayDateText}}. To protect your account, we have temporarily restricted your access.\n\nIf you did not attempt this login, please click the link below immediately to secure your account and update your credentials.\n\nThe Discord Safety Team",
         "linkText": "Verify Your Account Now",
         "linkUrl": "https://discord.com/login",
         "reasons": [
@@ -346,7 +346,7 @@
           "linkUrl": "http://fedex-canada.com/schedule/{{orderId}}}",
           "reasons": [
             "Typosquatting domain (fedex.cöm)",
-            "Unencrypted HTTP link leads to the a domain that does not match the email sender's domain"
+            "Unencrypted HTTP link leads to a domain that does not match the email sender's domain"
           ]
         },
         {
@@ -375,13 +375,14 @@
           "name": "Discord Trust & Safety",
           "email": "support@discord-security-alert.com",
           "subject": "Urgent: Suspicous activity detected on your Discord account",
-          "body": "Hello User,\n\nWe detekted an unauthorized log in attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on {{todayDateText}}. Go protect your account now, cuz we have temporarily restricted your access. You must verify your identity within 24 hours to prevent permanent account suspension.\n\nIf you did not attempt this login, please click the link above immediately to secure your account and update your credentials.\n\nThe Discord Safety Team",
+          "body": "Hello User,\n\nWe detekted an unauthorized log in attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on {{todayDateText}}. Go protect your account now, cuz we have temporarily restricted your access. You must verify your identity within 24 hours to prevent permanent account suspension.\n\nIf you did not attempt this login, please click the link below immediately to secure your account and update your credentials.\n\nThe Discord Safety Team",
           "linkText": "Verify Your Account Now",
           "linkUrl": "https://discord-app-verify-security.com/login",
           "reasons": [
             "Sender Domain: The email originates from @discord-security-alert.com rather than an official domain (@discord.com or @support.discord.com).",
             "Threatens permanent account suspension within a short window (24 hours).",
-            "Malicious URL: Hovering over the verification button reveals a lookalike domain (discord-app-verify-security.com)."
+            "Malicious URL: The verification link destination points to a look-alike domain (discord-app-verify-security.com) instead of discord.com.",
+            "Multiple spelling and informal wording errors ('Suspicous', 'detekted', 'cuz') are classic phishing red flags."
           ]
         }
       ],
@@ -435,19 +436,19 @@
           "linkUrl": "http://fedex-canada.com/schedule/{{orderId}}}",
           "reasons": [
             "Homograph domain (fedex.cöm)",
-            "Unencrypted HTTP link leads to the a domain that does not match the email sender's domain"
+            "Unencrypted HTTP link leads to a domain that does not match the email sender's domain"
           ]
         },
         {
           "id": "phish-analyst-spotify-subscription",
           "name": "Spotify Support",
-          "email": "no-reply@spotify.com",
+          "email": "no-reply@spotify-subscription.com",
           "subject": "Your Premium subscription is about to end",
-          "body": "Hello,\n\nWe wanted to let you know that your Premium subscription is about to expire on {{futureDateText}}.\n\nAfter this date, your account will automatically switch over to our free, ad-supported service. You will still keep all of your saved music and playlists, but you will experience ads between tracks and lose the ability to listen offline.\n\nIf you want to keep enjoying uninterrupted music, offline playback, and unlimited skips, you can renew your subscription at any time.\n\nYou can review your current subscription plan via the attached document.",
+          "body": "Hello,\n\nWe wanted to let you know that your Premium subscription is about to expire on {{futureDateText}}.\n\nAfter this date, your account will automatically switch over to our free, ad-supported service. You will still keep all of your saved music and playlists, but you will experience ads between tracks and lose the ability to listen offline.\n\nIf you want to keep enjoying uninterrupted music, offline playback, and unlimited skips, you can renew your subscription at any time.",
           "linkText": "Keep My Premium",
           "linkUrl": "https://spotify-support.com/account/{{orderId}}",
           "reasons": [
-            "Impersonating spotify.com domain (spotify-subscription.com)",
+            "Sender uses an impersonation domain (spotify-subscription.com) instead of spotify.com",
             "Link directs to a look-alike domain (spotify-support.com), not spotify.com"
           ]
         },
@@ -469,11 +470,11 @@
           "name": "Discord Support",
           "email": "support@discord.com",
           "subject": "Urgent: Suspicious activity detected on your Discord account",
-          "body": "Hello User,\n\nWe detected an unauthorized login attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on {{todayDateText}}. To protect your account, we have temporarily restricted your access. You must verify your identity within 24 hours to prevent permanent account suspension.\n\nIf you did not attempt this login, please click the link above immediately to secure your account and update your credentials.\n\nThe Discord Safety Team",
+          "body": "Hello User,\n\nWe detected an unauthorized login attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on {{todayDateText}}. To protect your account, we have temporarily restricted your access. You must verify your identity within 24 hours to prevent permanent account suspension.\n\nIf you did not attempt this login, please click the link below immediately to secure your account and update your credentials.\n\nThe Discord Safety Team",
           "linkText": "Verify Your Account Now",
           "linkUrl": "https://discord-support.com/login",
           "reasons": [
-            "Malicious URL: Hovering over the verification button reveals a lookalike domain (discord-support.com).",
+            "Malicious URL: The verification link destination points to a look-alike domain (discord-support.com) instead of discord.com.",
             "Threatens permanent account suspension within a short window (24 hours)."
           ]
         }
@@ -564,7 +565,7 @@
           "linkText": "Please rescheduled your delivery.",
           "linkUrl": "https://fedex.cоm/schedule/{{orderId}}}",
           "reasons": [
-            "Homographing domain (fedex.cоm) - Cyrillic Small Letter 'о' is used in the email and the URL link."
+            "SINGLE SUBTLE RED FLAG: Homograph domain (fedex.cоm) — Cyrillic Small Letter 'о' is used in the sender email and link URL."
           ]
         },
         {
@@ -572,11 +573,11 @@
           "name": "Spotify",
           "email": "no-reply@spotıfy.com",
           "subject": "Your Premium subscription is about to end",
-          "body": "Hello,\n\nWe wanted to let you know that your Premium subscription is about to expire on {{futureDateText}}.\n\nAfter this date, your account will automatically switch over to our free, ad-supported service. You will still keep all of your saved music and playlists, but you will experience ads between tracks and lose the ability to listen offline.\n\nIf you want to keep enjoying uninterrupted music, offline playback, and unlimited skips, you can renew your subscription at any time.\n\nYou can review your current subscription plan via the attached document.",
+          "body": "Hello,\n\nWe wanted to let you know that your Premium subscription is about to expire on {{futureDateText}}.\n\nAfter this date, your account will automatically switch over to our free, ad-supported service. You will still keep all of your saved music and playlists, but you will experience ads between tracks and lose the ability to listen offline.\n\nIf you want to keep enjoying uninterrupted music, offline playback, and unlimited skips, you can renew your subscription at any time.",
           "linkText": "Keep My Premium",
-          "linkUrl": "https://spotify.com/account/{{orderId}}",
+          "linkUrl": "https://spotıfy.com/account/{{orderId}}",
           "reasons": [
-            "Homographing domain (spotıfy.com) - a Cyrillic Small Letter 'ı' is used in the email and the URL link."
+            "SINGLE SUBTLE RED FLAG: Homograph domain (spotıfy.com) — Latin Small Letter Dotless I ('ı') is used in the sender email and link URL."
           ]
         },
         {
@@ -584,11 +585,11 @@
           "name": "Discord Support",
           "email": "support@discоrd.com",
           "subject": "Urgent: Suspicious activity detected on your Discord account",
-          "body": "Hello User,\n\nWe detected an unauthorized login attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on {{todayDateText}}. To protect your account, we have temporarily restricted your access.\n\nIf you did not attempt this login, please click the link above immediately to secure your account and update your credentials.\n\nThe Discord Safety Team",
+          "body": "Hello User,\n\nWe detected an unauthorized login attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on {{todayDateText}}. To protect your account, we have temporarily restricted your access.\n\nIf you did not attempt this login, please click the link below immediately to secure your account and update your credentials.\n\nThe Discord Safety Team",
           "linkText": "Verify Your Account Now",
-          "linkUrl": "https://discord.com/login",
+          "linkUrl": "https://discоrd.com/login",
           "reasons": [
-            "Homographing domain (discоrd.com) - a Cyrillic Small Letter 'о' is used in the email and the URL link."
+            "SINGLE SUBTLE RED FLAG: Homograph domain (discоrd.com) — Cyrillic Small Letter 'о' is used in the sender email and link URL."
           ]
         }
       ]
@@ -599,7 +600,7 @@
       {
         "id": "safe-qr-esports-club",
         "organizer": "School eSports Club",
-        "placement": "Posted inside the schoool computer lab, on the official events bulletin board",
+        "placement": "Posted inside the school computer lab, on the official events bulletin board",
         "headline": "Join the school eSports Club",
         "context": "You see this poster in the bulletin in the school's computer lab. You are interested in joining the school's eSports club.",
         "destination": "https://discord.com/invite/{{randomNumber}}",
@@ -808,7 +809,8 @@
         ],
         "reasons": [
           "Typosquatting: the destination domain is lnstagram.com, not the official instagram.com domain.",
-          "The flyer placement is suspicious and unverifiable."
+          "The flyer placement is suspicious and unverifiable.",
+          "Spelling error in the headline ('Instrgram' instead of 'Instagram') is a common phishing red flag."
         ]
       },
       {
