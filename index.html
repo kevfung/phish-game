@@ -170,10 +170,12 @@
         <!-- Main Menu Buttons -->
         <div class="space-y-3 pt-2">
           <button id="btn-start-shift"
-            class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 font-extrabold text-white shadow-lg shadow-cyan-950/50 transition transform hover:-translate-y-0.5 active:translate-y-0 text-base sm:text-lg flex items-center justify-center gap-2">
+            class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed font-extrabold text-white shadow-lg shadow-cyan-950/50 transition transform hover:-translate-y-0.5 active:translate-y-0 text-base sm:text-lg flex items-center justify-center gap-2"
+            disabled>
             🚀 Start Shift <span
               class="text-xs bg-cyan-950 px-2.5 py-1 rounded-md border border-cyan-700/60 font-mono">[ Spacebar ]</span>
           </button>
+          <p id="scenarios-status" class="text-xs font-mono text-slate-400">Loading scenario templates...</p>
           <div class="grid grid-cols-2 gap-3">
             <button id="btn-menu-faq"
               class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold transition flex items-center justify-center gap-1.5">
@@ -209,6 +211,13 @@
         <div class="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800/80">
           <div id="bar-timer" class="bg-cyan-500 h-full w-full transition-all duration-100"></div>
         </div>
+      </div>
+
+      <!-- Tier Transition Hint Banner -->
+      <div id="tier-hint-banner"
+        class="hidden bg-cyan-950/80 border border-cyan-700/80 text-cyan-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono flex items-center gap-2 shrink-0 shadow-md">
+        <span id="tier-hint-icon" aria-hidden="true">💡</span>
+        <span id="tier-hint-text"></span>
       </div>
 
       <!-- Simulated Email Client Window -->
@@ -536,6 +545,19 @@
         </div>
 
         <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <h3 class="text-cyan-400 font-bold font-mono text-base">Homographs & Look-alike Characters</h3>
+          <p>
+            Attackers swap letters for nearly identical digits, capital letters, or international Unicode characters
+            so a fake domain passes a quick glance:
+          </p>
+          <div class="bg-slate-900 p-2.5 rounded font-mono text-xs space-y-1">
+            <div class="text-red-400">🚨 Character swaps: <code>robIox.com</code> (capital <code>I</code>) • <code>school-distr1ct.org</code> (digit <code>1</code>)</div>
+            <div class="text-red-400">🚨 Unicode look-alikes: <code>fedex.cоm</code> (Cyrillic <code>о</code>) • <code>spotıfy.com</code> (dotless <code>ı</code>) • <code>fedex.cöm</code> (accented <code>ö</code>)</div>
+            <div class="text-emerald-400">✓ Tip: Slow down on familiar brand names — when unsure, open your own bookmark instead of clicking.</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
           <h3 class="text-cyan-400 font-bold font-mono text-base">Cloud Drive & SaaS Notifications</h3>
           <p>
             Phishing emails mimic Google Docs, Notion, or Canva document share alerts. Always verify if the link
@@ -638,6 +660,14 @@
         <div class="flex justify-between text-slate-400">
           <span>CASES PROCESSED:</span>
           <span id="go-cases-count" class="text-slate-200 font-bold">0</span>
+        </div>
+        <div class="flex justify-between text-slate-400">
+          <span>ACCURACY:</span>
+          <span id="go-accuracy" class="text-emerald-400 font-bold">0% (0/0)</span>
+        </div>
+        <div class="flex justify-between text-slate-400">
+          <span>BEST STREAK:</span>
+          <span id="go-best-streak" class="text-amber-400 font-bold">🔥 x0</span>
         </div>
       </div>
 
@@ -770,10 +800,10 @@
     const sfx = new SoundEngine();
 
     const ROUND_TIERS = [
-      { maxRound: 5, maxTimeSecs: 60, speedPointsPerSecond: 5, name: 'ROOKIE', difficulty: 'rookie', qrEnabled: false },
-      { maxRound: 10, maxTimeSecs: 35, speedPointsPerSecond: 10, name: 'ANALYST', difficulty: 'analyst', qrEnabled: true },
-      { maxRound: 15, maxTimeSecs: 20, speedPointsPerSecond: 20, name: 'EXPERT', difficulty: 'expert', qrEnabled: true },
-      { maxRound: Infinity, maxTimeSecs: 10, speedPointsPerSecond: 45, name: 'CISO', difficulty: 'ciso', qrEnabled: true }
+      { maxRound: 5, maxTimeSecs: 60, speedPointsPerSecond: 5, name: 'ROOKIE', difficulty: 'rookie', qrEnabled: false, hint: 'Rookie Tier: Spot 2–3 obvious red flags before time runs out.' },
+      { maxRound: 10, maxTimeSecs: 35, speedPointsPerSecond: 10, name: 'ANALYST', difficulty: 'analyst', qrEnabled: true, hint: 'Analyst Tier Unlocked: Watch for 2 red flags — simulated QR posters now appear!' },
+      { maxRound: 15, maxTimeSecs: 20, speedPointsPerSecond: 20, name: 'EXPERT', difficulty: 'expert', qrEnabled: true, hint: 'Expert Tier Unlocked: Tighter timer and only 1 subtle red flag per phish.' },
+      { maxRound: Infinity, maxTimeSecs: 10, speedPointsPerSecond: 45, name: 'CISO', difficulty: 'ciso', qrEnabled: true, hint: 'CISO Tier Unlocked: 10 seconds per case. Stay sharp and verify every detail!' }
     ];
 
     const SCORE_CONFIG = {
@@ -802,8 +832,10 @@
     }
 
     /* ==========================================================================
-       2. HIGH-VARIETY PROCEDURAL EMAIL GENERATOR (50/50 SAFE vs PHISH)
+       2. JSON-DRIVEN PROCEDURAL SCENARIO GENERATOR (50/50 SAFE vs PHISH)
        ========================================================================== */
+    let SCENARIOS = null;
+
     function getRandomItem(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
     }
@@ -812,14 +844,23 @@
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    function getRandomScenario(pool) {
-      const options = pool.filter(item => item.id !== STATE.lastScenarioId);
+    function pickWithoutRecentRepeat(pool, recentList, maxHistory) {
+      const options = pool.filter(item => !recentList.includes(item.id));
       const item = getRandomItem(options.length ? options : pool);
-      STATE.lastScenarioId = item.id;
+      recentList.push(item.id);
+      if (recentList.length > maxHistory) recentList.shift();
       return item;
     }
 
-    function generateFutureDate(params) {
+    function getRandomScenario(pool) {
+      return pickWithoutRecentRepeat(pool, STATE.recentScenarioIds, Math.min(5, Math.max(1, pool.length - 1)));
+    }
+
+    function getRandomQrTemplate(pool) {
+      return pickWithoutRecentRepeat(pool, STATE.recentQrScenarioIds, Math.min(3, Math.max(1, pool.length - 1)));
+    }
+
+    function generateFutureDate() {
       const expiryDate = new Date();
       expiryDate.setDate(expiryDate.getDate() + getRandomNum(1, 30));
       return expiryDate.toLocaleDateString('en-US', {
@@ -829,99 +870,69 @@
       });
     }
 
-    let lastQrScenarioId = null;
+    function generateEmailTimestamp() {
+      const dayLabel = getRandomItem(['Today', 'Today', 'Yesterday']);
+      const hour = getRandomNum(8, 21);
+      const minute = String(getRandomNum(0, 59)).padStart(2, '0');
+      const suffix = hour >= 12 ? 'PM' : 'AM';
+      const displayHour = hour % 12 || 12;
+      return `${dayLabel}, ${displayHour}:${minute} ${suffix}`;
+    }
 
-    function getRandomQrTemplate(pool) {
-      const options = pool.filter(item => item.id !== lastQrScenarioId);
-      const item = getRandomItem(options.length ? options : pool);
-      lastQrScenarioId = item.id;
-      return item;
+    function interpolateTemplate(value, vars) {
+      if (typeof value === 'string') {
+        return value.replace(/\{\{([^}]+)\}\}/g, (match, token) => {
+          const randMatch = token.match(/^rand:(\d+)-(\d+)$/);
+          if (randMatch) {
+            return String(getRandomNum(Number(randMatch[1]), Number(randMatch[2])));
+          }
+          return Object.prototype.hasOwnProperty.call(vars, token) ? String(vars[token]) : match;
+        });
+      }
+      if (Array.isArray(value)) return value.map(item => interpolateTemplate(item, vars));
+      if (value && typeof value === 'object') {
+        const result = {};
+        for (const [key, val] of Object.entries(value)) {
+          result[key] = interpolateTemplate(val, vars);
+        }
+        return result;
+      }
+      return value;
+    }
+
+    async function loadScenarios() {
+      const startBtn = document.getElementById('btn-start-shift');
+      const statusEl = document.getElementById('scenarios-status');
+      try {
+        const response = await fetch('./scenarios.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!data?.email?.safe?.length || !data?.email?.phish?.rookie?.length || !data?.qr?.safe?.length) {
+          throw new Error('Invalid scenarios.json structure');
+        }
+        SCENARIOS = data;
+        STATE.scenariosLoaded = true;
+        startBtn.disabled = false;
+        statusEl.classList.add('hidden');
+      } catch (err) {
+        console.error('Failed to load scenarios.json:', err);
+        STATE.scenariosLoaded = false;
+        startBtn.disabled = true;
+        statusEl.className = 'text-xs font-mono text-red-400 bg-red-950/50 border border-red-800/80 rounded-lg px-3 py-2';
+        statusEl.textContent = 'Could not load scenarios.json. Serve this folder over a local web server or GitHub Pages to play.';
+      }
     }
 
     function generateQrCase(roundNum, isPhish) {
-      const randomNumber = `${getRandomNum(100000, 999999)}`;
-      const randomHash = Array.from({ length: getRandomNum(30, 40) }, () =>
-        getRandomItem('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789')
-      ).join('');
+      const vars = {
+        randomNumber: `${getRandomNum(100000, 999999)}`,
+        randomHash: Array.from({ length: getRandomNum(30, 40) }, () =>
+          getRandomItem('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789')
+        ).join('')
+      };
 
-      const safeQrTemplates = [
-        {
-          id: 'safe-qr-esports-club',
-          organizer: 'School eSports Club',
-          placement: 'Posted inside the schoool computer lab, on the official events bulletin board',
-          headline: 'Join the school eSports Club',
-          context: 'You see this poster in the bulletin in the school\'s computer lab. You are interested in joining the school\'s eSports club.',
-          destination: `https://discord.com/invite/${randomNumber}`,
-          actions: [
-            { id: 'safe', label: 'Scan to join the eSports club Discord server' },
-            { id: 'avoid', label: 'Skip the QR code. Find a link from the school clubs website or ask someone in the club for an invite code' }
-          ],
-          acceptedActions: ['safe', 'avoid'],
-          reasons: [
-            'The poster is on the computer lab\'s official events bulletin board.',
-            'The displayed destination is on the discord.com official domain.',
-            'Safer option is always to find a link on an official school page or asking someone who you know is in the club.'
-          ]
-        },
-        {
-          id: 'safe-qr-instagram-menu',
-          organizer: 'Restaurant',
-          placement: 'On the table you are sitting at',
-          headline: 'Scan to view restaurant menu',
-          context: 'First time visiting this restaurant, they have QR codes on each table to view the menu.',
-          destination: `https://instagram.com/p/${randomNumber}`,
-          actions: [
-            { id: 'safe', label: 'Scan to view the restaurant\'s menu' },
-            { id: 'avoid', label: 'Skip the QR code. Ask the server for the menu link or for a physical menu.' }
-          ],
-          acceptedActions: ['safe', 'avoid'],
-          reasons: [
-            'The QR code is on the table you are sitting at and you see it on every table.',
-            'The displayed destination is on the instagram.com official domain.',
-            'Safer option is always to confirm with the server about the QR code, use a known link or ask for a physical menu.'
-          ]
-        },
-      ];
-
-      const suspiciousQrTemplates = [
-        {
-          id: 'phish-qr-discord-hijack',
-          organizer: 'School eSports Club',
-          placement: 'Flyer left in the computer lab on a random desk',
-          headline: 'Join the school eSports Club',
-          context: 'You see this flyer laying about in the school\'s computer lab. You are interested in joining the school\'s eSports club.',
-          destination: `https://dlscord.gg/ra/${randomHash}`,
-          actions: [
-            { id: 'safe', label: 'Scan to join the eSports club Discord server' },
-            { id: 'avoid', label: 'Skip the QR code. Find a link from the school clubs website or ask someone in the club for an invite code' }
-          ],
-          acceptedActions: ['avoid'],
-          reasons: [
-            'The flyer is left on a random desk in the computer lab.',
-            'The displayed destination domain is dlscord.gg, not the official discord.gg domain.',
-            'Safer option is always to find a link on an official school page or asking someone who you know is in the club.'
-          ]
-        },
-        {
-          id: 'phish-qr-instagram-discount',
-          organizer: 'YVR discounts club',
-          placement: 'A flyer you see posted outside nearby the shopping mall entrance',
-          headline: 'Follow our discount shopper club on Instrgram to find Vancouver savings!',
-          context: 'The flyer says to scan the QR code to follow the club on instagram for savings. The flyer is not from a known store or brand.',
-          destination: `https://lnstagram.com/${randomNumber}`,
-          actions: [
-            { id: 'safe', label: 'Scan to check out their page' },
-            { id: 'avoid', label: 'Avoid scanning the QR code' }
-          ],
-          acceptedActions: ['avoid'],
-          reasons: [
-            'Typosquatting: the destination domain is lnstagram.com, not the official instagram.com domain.',
-            'The flyer placement is suspicious and unverifiable.'
-          ]
-        },
-      ];
-
-      const item = getRandomQrTemplate(isPhish ? suspiciousQrTemplates : safeQrTemplates);
+      const pool = isPhish ? SCENARIOS.qr.suspicious : SCENARIOS.qr.safe;
+      const item = interpolateTemplate(getRandomQrTemplate(pool), vars);
       return {
         id: `CASE-#${getRandomNum(1000, 9999)}`,
         kind: 'qr',
@@ -958,498 +969,48 @@
         return generateQrCase(roundNum, isPhish);
       }
 
-      const caseData = {
-        id: `CASE-#${getRandomNum(1000, 9999)}`,
-        kind: 'email',
-        isPhish: isPhish,
-        difficulty: tier.difficulty,
-        subject: '',
-        senderName: '',
-        senderEmail: '',
-        body: '',
-        linkText: null,
-        linkUrl: null,
-        attachment: null,
-        reasons: []
+      const teacherName = getRandomItem(SCENARIOS.variables.teacherNames);
+      const courseName = getRandomItem(SCENARIOS.variables.courseNames);
+      const vars = {
+        teacherName,
+        teacherEmailLocal: teacherName.toLowerCase().replace(/[^a-z]/g, ''),
+        studentName: getRandomItem(SCENARIOS.variables.studentNames),
+        courseName,
+        courseSlug: courseName.replace(/\s+/g, '_'),
+        orderId: `${getRandomNum(100000, 999999)}`,
+        dollarAmount: `$${getRandomNum(12, 199)}.99`,
+        dateText: getRandomItem(SCENARIOS.variables.dateTexts),
+        futureDateText: generateFutureDate(),
+        todayDateText: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
       };
 
-      const teacherName = getRandomItem(['Mr. Davis', 'Ms. Johnson', 'Dr. Aris', 'Mrs. Gable', 'Coach Taylor', 'Prof. Miller']);
-      const studentName = getRandomItem(['Alex', 'Jordan', 'Sam', 'Chris', 'Taylor', 'Morgan', 'Riley']);
-      const courseName = getRandomItem(['Physics 101', 'AP Chemistry', 'World History', 'Algebra II', 'Intro to Cybersecurity', 'Biology']);
-      const orderId = `${getRandomNum(100000, 999999)}`;
-      const dollarAmount = `$${getRandomNum(12, 199)}.99`;
-      const dateText = getRandomItem(['Tonight at 11:59 PM', 'Tomorrow at 8:00 AM', 'In 15 minutes', 'Today at 3:00 PM']);
-      const futureDateText = generateFutureDate();
-      const todayDateText = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-
+      let pool;
       if (!isPhish) {
-        // ==================== SAFE EMAIL TEMPLATES ====================
-        const safePool = [
-          {
-            id: 'safe-class-assignment',
-            name: `${teacherName} (${courseName})`,
-            email: `${teacherName.toLowerCase().replace(/[^a-z]/g, '')}@school-district.edu`,
-            subject: `URGENT: ${courseName} Assignment Due ${dateText}!`,
-            body: `Class, please remember that your ${courseName} project must be submitted to the portal before ${dateText}. Review the attached rubric if you have formatting questions.`,
-            attachment: { name: `${courseName.replace(/\s+/g, '_')}_Rubric_2026.pdf`, size: `${getRandomNum(200, 800)} KB`, type: "PDF DOCUMENT", icon: "📄" },
-            reasons: ["Legitimate teacher email from verified district domain (@school-district.edu)", "Clean .pdf rubric attached with standard file structure"]
-          },
-          {
-            id: 'safe-canvas-announcement',
-            name: "Canvas Instructure",
-            email: "notifications@instructure.com",
-            subject: `New Announcement in ${courseName}`,
-            body: `Your instructor posted a new study guide for ${courseName}. Log in to your Canvas dashboard to download the review sheet.`,
-            linkText: "View Announcement on Canvas",
-            linkUrl: `https://canvas.instructure.com/courses/${getRandomNum(10000, 99999)}/announcements`,
-            reasons: ["Official notification from instructure.com domain", "HTTPS URL points directly to verified Canvas endpoints"]
-          },
-          {
-            id: 'safe-discord-security',
-            name: "Discord Security",
-            email: "noreply@discord.com",
-            subject: "New Login from Recognized Browser",
-            body: "Your Discord account was accessed from Chrome on Windows. If this was you, no further action is required.",
-            linkText: "Review Account Security",
-            linkUrl: "https://discord.com/account/security",
-            reasons: ["Verified domain match (@discord.com)", "Security link leads directly to official discord.com portal"]
-          },
-          {
-            id: 'safe-steam-receipt',
-            name: "Steam Support",
-            email: "noreply@steampowered.com",
-            subject: `Steam Purchase Receipt - Order #${orderId}`,
-            body: `Thank you for your recent transaction of ${dollarAmount} on Steam. Your wallet balance has been updated.`,
-            linkText: "View Account Transaction History",
-            linkUrl: "https://store.steampowered.com/account/history",
-            reasons: ["Legitimate transaction receipt from steampowered.com", "Clean purchase summary with valid store link"]
-          },
-          {
-            id: 'safe-roblox-order',
-            name: "Roblox Billing",
-            email: "no-reply@roblox.com",
-            subject: `Robux Security & Order Confirmation #${orderId}`,
-            body: "Your recent Robux purchase was completed successfully. Your account balance reflects the update.",
-            linkText: "Check Roblox Settings",
-            linkUrl: "https://www.roblox.com/my/account",
-            reasons: ["Official email sent directly from roblox.com domain"]
-          },
-          {
-            id: 'safe-google-storage',
-            name: "Google Workspace",
-            email: "no-reply@google.com",
-            subject: "Drive Storage Usage: 50% Used",
-            body: "Your educational account storage is well within operational limits. Manage your uploaded project files in Google Drive.",
-            linkText: "Open Google Drive Storage",
-            linkUrl: "https://drive.google.com/settings/storage",
-            reasons: ["System notification originating from official google.com domain"]
-          },
-          {
-            id: 'safe-zoom-invite',
-            name: "Zoom Meetings",
-            email: "no-reply@zoom.us",
-            subject: `Meeting Invite: ${courseName} Study Group`,
-            body: `You have been invited to a scheduled Zoom meeting. Meeting ID: ${getRandomNum(100, 999)} ${getRandomNum(1000, 9999)}.`,
-            linkText: "Join Zoom Meeting",
-            linkUrl: `https://zoom.us/j/${getRandomNum(1000000000, 9999999999)}`,
-            reasons: ["Verified Zoom meeting invitation from zoom.us"]
-          },
-          {
-            id: 'safe-fedex-tracking',
-            name: "FedEx Tracking",
-            email: "tracking@fedex.com",
-            subject: `Shipment Update: Package ${orderId}`,
-            body: "Your package is scheduled for delivery by 4:00 PM today. Signature is not required.",
-            linkText: "Track Package Progress",
-            linkUrl: `https://www.fedex.com/fedextrack/?trknbr=${getRandomNum(10000000, 99999999)}`,
-            reasons: ["Official shipping tracking link on fedex.com"]
-          },
-          {
-            id: 'safe-amazon-shipping',
-            name: "Amazon Orders",
-            email: "shipment-update@amazon.com",
-            subject: `Your Amazon.com order #${orderId} has shipped`,
-            body: `Your package containing 1 item has shipped via Amazon Logistics. Total value: ${dollarAmount}.`,
-            linkText: "View Your Amazon Order",
-            linkUrl: `https://www.amazon.com/gp/your-account/order-history?orderID=${orderId}`,
-            reasons: ["Valid Amazon order notification linking to amazon.com"]
-          },
-          {
-            id: 'safe-library-due-date',
-            name: "School Library",
-            email: "library@school-district.edu",
-            subject: `Library Reminder: ${courseName} Resource Due ${dateText}`,
-            body: `The library copy of the ${courseName} study guide is due ${dateText}. You can review your loans and renew eligible items from the student library portal.`,
-            linkText: "Open Student Library Account",
-            linkUrl: "https://library.school-district.edu/account/loans",
-            reasons: ["Routine reminder from the district library domain", "Account link stays on the verified school-district.edu domain"]
-          },
-          {
-            id: 'safe-google-doc-share',
-            name: "Google Drive",
-            email: "drive-shares@google.com",
-            subject: `${studentName} shared ${courseName} notes with you`,
-            body: `${studentName} shared a review document for ${courseName}. Open it when you have time to add comments before the study group.`,
-            linkText: "Open Shared Document",
-            linkUrl: `https://docs.google.com/document/d/${getRandomNum(100000, 999999)}/edit`,
-            reasons: ["Expected document-share notice from google.com", "Destination uses the official docs.google.com service"]
-          },
-          {
-            id: 'safe-school-mfa',
-            name: "District IT",
-            email: "it-notices@school-district.edu",
-            subject: "Multi-Factor Authentication Enrollment Reminder",
-            body: `Your school account is not yet enrolled in the district's optional authenticator app. Review the setup guide at your convenience; your password and current access remain unchanged.`,
-            linkText: "Read the District Setup Guide",
-            linkUrl: "https://help.school-district.edu/security/mfa",
-            reasons: ["Non-urgent security notice from the verified district domain", "Setup guide remains on the official school-district.edu site"]
-          },
-          {
-            id: 'safe-teams-meeting',
-            name: "Microsoft Teams",
-            email: "no-reply@teams.microsoft.com",
-            subject: `Study Group Invitation: ${courseName}`,
-            body: `You have been invited to a ${courseName} study group meeting tomorrow. The meeting details are available in your Teams calendar.`,
-            linkText: "View Teams Meeting",
-            linkUrl: `https://teams.microsoft.com/l/meetup-join/${getRandomNum(100000, 999999)}`,
-            reasons: ["Meeting notice comes from the teams.microsoft.com domain", "Link points to the official Microsoft Teams service"]
-          },
-          {
-            id: 'safe-ups-tracking',
-            name: "UPS My Choice",
-            email: "pkginfo@ups.com",
-            subject: `Delivery Update for ${orderId}`,
-            body: `Your package is expected ${dateText}. No payment or account action is required to receive this shipment.`,
-            linkText: "View UPS Tracking",
-            linkUrl: `https://www.ups.com/track?tracknum=${getRandomNum(100000000, 999999999)}`,
-            reasons: ["Shipping update comes from ups.com", "Tracking link stays on the official UPS website"]
-          },
-          {
-            id: 'safe-school-calendar',
-            name: "Student Activities Office",
-            email: "activities@school-district.edu",
-            subject: `${courseName} Showcase: Calendar Update`,
-            body: `The ${courseName} showcase has been added to the school calendar for ${dateText}. Check the event details for the room and schedule.`,
-            linkText: "View School Calendar Event",
-            linkUrl: `https://calendar.school-district.edu/events/${getRandomNum(1000, 9999)}`,
-            reasons: ["Event notice is from the district's activities office", "Calendar link remains on the verified school-district.edu domain"]
-          },
-          {
-            id: 'safe-delivery-missed',
-            name: "FedEx Delivery",
-            email: "support@fedex.com",
-            subject: `Delivery Failed: Action Needed for ${orderId}`,
-            body: `Your package was scheduled to be delivered today.\n\nTracking number ${orderId}.`,
-            linkText: "Please rescheduled your delivery.",
-            linkUrl: `https://fedex.com/schedule/${orderId}`,
-            reasons: ["Legitimate delivery failure notice from fedex.com", "Link directs to the official FedEx scheduling page"]
-          },
-          {
-            id: 'safe-spotify-subscription',
-            name: "Spotify",
-            email: "no-reply@spotify.com",
-            subject: `Your Premium subscription is about to end`,
-            body: `Hello,\n\nWe wanted to let you know that your Premium subscription is about to expire on ${futureDateText}.\n\nAfter this date, your account will automatically switch over to our free, ad-supported service. You will still keep all of your saved music and playlists, but you will experience ads between tracks and lose the ability to listen offline.\n\nIf you want to keep enjoying uninterrupted music, offline playback, and unlimited skips, you can renew your subscription at any time.`,
-            linkText: "Keep My Premium",
-            linkUrl: `https://spotify.com/account/${orderId}`,
-            reasons: ["Legitimate subscription notice from spotify.com", "Link directs to the official Spotify account page"]
-          },
-          {
-            id: 'safe-discord-suspicious-activity',
-            name: "Discord Trust & Safety",
-            email: "support@support.discord.com",
-            subject: "Urgent: Suspicious activity detected on your Discord account",
-            body: `Hello User,\n\nWe detected an unauthorized login attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on ${todayDateText}. To protect your account, we have temporarily restricted your access.\n\nIf you did not attempt this login, please click the link above immediately to secure your account and update your credentials.\n\nThe Discord Safety Team`,
-            linkText: "Verify Your Account Now",
-            linkUrl: `https://discord.com/login`,
-            reasons: ["Legitimate security alert from Discord's official domain discord.com", "Link directs to the login page on discord.com"]
-          }
-        ];
-
-        const item = getRandomScenario(safePool);
-        caseData.senderName = item.name;
-        caseData.senderEmail = item.email;
-        caseData.subject = item.subject;
-        caseData.body = item.body;
-        if (item.linkText) { caseData.linkText = item.linkText; caseData.linkUrl = item.linkUrl; }
-        if (item.attachment) { caseData.attachment = item.attachment; }
-        caseData.reasons = item.reasons;
-
+        pool = SCENARIOS.email.safe;
+      } else if (tier.difficulty === 'expert' || tier.difficulty === 'ciso') {
+        pool = SCENARIOS.email.phish.expert;
+      } else if (tier.difficulty === 'analyst') {
+        pool = SCENARIOS.email.phish.analyst;
       } else {
-        // ==================== PHISHING TEMPLATES ====================
-        if (caseData.difficulty === 'expert' || caseData.difficulty === 'ciso') {
-          // EXPERT / CISO TIERS: EXACTLY 1 SUBTLE RED FLAG
-          const expertPhishPool = [
-            {
-              id: 'phish-expert-principal-spoof',
-              name: "Principal Smith",
-              email: `principal.smith_${getRandomNum(10, 99)}@gmail.com`,
-              subject: `Urgent Student Assembly Schedule for ${courseName}`,
-              body: `Students and staff, please review the attached assembly schedule for tomorrow morning. Attendance is mandatory for all homerooms.`,
-              attachment: { name: "Assembly_Schedule_2026.pdf", size: `${getRandomNum(300, 600)} KB`, type: "PDF DOCUMENT", icon: "📄" },
-              reasons: ["SINGLE SUBTLE RED FLAG: Display Name Spoofing! Name says Principal Smith, but sender is a personal @gmail.com account."]
-            },
-            {
-              id: 'phish-expert-microsoft-link',
-              name: "Microsoft 365 Team",
-              email: "account-update@microsoft.com",
-              subject: "Security Token Verification Required",
-              body: "Your organizational login token expires today. Please verify your active session token to maintain portal access.",
-              linkText: "Verify M365 Security Token",
-              linkUrl: "https://login.microsoft.com.account-verify.net/auth/signin",
-              reasons: ["SINGLE SUBTLE RED FLAG: Subdomain Trick! Rightmost domain is 'account-verify.net', NOT microsoft.com."]
-            },
-            {
-              id: 'phish-expert-steam-domain',
-              name: "Steam Security",
-              email: "help@steampowered.org",
-              subject: `Pending Trade Confirmation #${orderId}`,
-              body: `A trade request was initiated for your Steam inventory items totaling ${dollarAmount}. Authorize or cancel within 2 hours.`,
-              linkText: "Review Steam Trade Request",
-              linkUrl: "https://steampowered.org/trade/confirm",
-              reasons: ["SINGLE SUBTLE RED FLAG: TLD Swap! Official Steam uses steampowered.COM. Attacker uses .ORG."]
-            },
-            {
-              id: 'phish-expert-calendar-link',
-              name: "District Calendar",
-              email: "calendar@school-district.edu",
-              subject: `Updated ${courseName} Room Assignment`,
-              body: `The room for your ${courseName} session has changed. Review the updated calendar entry before your next class.`,
-              linkText: "Review Calendar Update",
-              linkUrl: `https://school-district.edu.calendar-access.net/events/${getRandomNum(1000, 9999)}`,
-              reasons: ["SINGLE SUBTLE RED FLAG: The sender looks legitimate, but the link's actual domain is calendar-access.net, not school-district.edu."]
-            },
-            {
-              id: 'phish-expert-google-share',
-              name: "Google Drive Sharing",
-              email: "drive-shares@google.com",
-              subject: `${studentName} shared a ${courseName} review sheet`,
-              body: `${studentName} shared a review sheet with your account. Open the shared file to read the instructor's notes.`,
-              linkText: "Open Shared Review Sheet",
-              linkUrl: `https://drive.google.com.file-access-review.com/open/${getRandomNum(1000, 9999)}`,
-              reasons: ["SINGLE SUBTLE RED FLAG: The link begins with a familiar brand name, but the registrable domain is file-access-review.com, not google.com."]
-            },
-            {
-              id: 'phish-expert-shipping-fee',
-              name: "UPS Delivery Notice",
-              email: "delivery-notice@ups.com",
-              subject: `Delivery Preference Update for ${orderId}`,
-              body: `A delivery preference was recorded for your package. Review the current delivery details in the carrier's tracking portal.`,
-              linkText: "Review Delivery Details",
-              linkUrl: `https://www.ups.com.delivery-options.net/track/${getRandomNum(100000, 999999)}`,
-              reasons: ["SINGLE SUBTLE RED FLAG: The sender address looks official, but the link's actual domain is delivery-options.net, not ups.com."]
-            },
-            {
-              id: 'phish-analyst-delivery-missed',
-              name: "FedEx Delivery",
-              email: "support@fedex.cоm",
-              subject: `Delivery Failed: Action Needed for ${orderId}`,
-              body: `Your package was scheduled to be delivered today.\n\nTracking number ${orderId}.`,
-              linkText: "Please rescheduled your delivery.",
-              linkUrl: `https://fedex.cоm/schedule/${orderId}}`,
-              reasons: ["Homographing domain (fedex.cоm) - Cyrillic Small Letter 'о' is used in the email and the URL link."]
-            },
-            {
-              id: 'phish-spotify-subscription',
-              name: "Spotify",
-              email: "no-reply@spotıfy.com",
-              subject: `Your Premium subscription is about to end`,
-              body: `Hello,\n\nWe wanted to let you know that your Premium subscription is about to expire on ${futureDateText}.\n\nAfter this date, your account will automatically switch over to our free, ad-supported service. You will still keep all of your saved music and playlists, but you will experience ads between tracks and lose the ability to listen offline.\n\nIf you want to keep enjoying uninterrupted music, offline playback, and unlimited skips, you can renew your subscription at any time.\n\nYou can review your current subscription plan via the attached document.`,
-              linkText: "Keep My Premium",
-              linkUrl: `https://spotify.com/account/${orderId}`,
-              reasons: ["Homographing domain (spotıfy.com) - a Cyrillic Small Letter 'ı' is used in the email and the URL link."]
-            },
-            {
-              id: 'phish-analyst-discord-suspicious-activity',
-              name: "Discord Support",
-              email: "support@discоrd.com",
-              subject: "Urgent: Suspicious activity detected on your Discord account",
-              body: `Hello User,\n\nWe detected an unauthorized login attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on ${todayDateText}. To protect your account, we have temporarily restricted your access.\n\nIf you did not attempt this login, please click the link above immediately to secure your account and update your credentials.\n\nThe Discord Safety Team`,
-              linkText: "Verify Your Account Now",
-              linkUrl: `https://discord.com/login`,
-              reasons: ["Homographing domain (discоrd.com) - a Cyrillic Small Letter 'о' is used in the email and the URL link."]
-            }
-          ];
-
-          const item = getRandomScenario(expertPhishPool);
-          caseData.senderName = item.name;
-          caseData.senderEmail = item.email;
-          caseData.subject = item.subject;
-          caseData.body = item.body;
-          if (item.linkText) { caseData.linkText = item.linkText; caseData.linkUrl = item.linkUrl; }
-          if (item.attachment) { caseData.attachment = item.attachment; }
-          caseData.reasons = item.reasons;
-
-        } else if (caseData.difficulty === 'analyst') {
-          // ANALYST TIER: 2 RED FLAGS
-          const analystPhishPool = [
-            {
-              id: 'phish-analyst-canva-ip',
-              name: "Canva Design Team",
-              email: "share@canva-design-app.net",
-              subject: "Your Yearbook Project Proof is Ready",
-              body: "Your team exported a new draft proof. Click below to review the layout.",
-              linkText: "View Canva Draft Proof",
-              linkUrl: `http://192.168.${getRandomNum(10, 99)}.${getRandomNum(1, 250)}/canva/login`,
-              reasons: ["Typosquatting domain (@canva-design-app.net)", "Destination URL points to an unencrypted raw IP address"]
-            },
-            {
-              id: 'phish-analyst-fake-drive',
-              name: "Google Drive Support",
-              email: "drive-alerts@google-docs-notice.com",
-              subject: `${studentName} shared a protected ${courseName} document`,
-              body: `The shared document is protected. Sign in to confirm your school account before viewing the ${courseName} notes.`,
-              linkText: "Sign In to View Document",
-              linkUrl: `http://google-docs-notice.com/shared/${getRandomNum(1000, 9999)}`,
-              reasons: ["Look-alike sender domain is not google.com", "Unencrypted HTTP link leads to the same untrusted domain"]
-            },
-            {
-              id: 'phish-analyst-delivery-fee',
-              name: "UPS Delivery Team",
-              email: "support@ups-redelivery-help.com",
-              subject: `Delivery Failed: Action Needed for ${orderId}`,
-              body: `We could not complete delivery. Pay a small redelivery fee today to prevent your package from being returned.`,
-              linkText: "Pay Redelivery Fee",
-              linkUrl: `http://ups-redelivery-help.com/fee/${getRandomNum(1000, 9999)}`,
-              reasons: ["Impersonation domain does not belong to ups.com", "Unexpected fee and same-day pressure are classic delivery-scam signals"]
-            },
-            {
-              id: 'phish-analyst-delivery-missed',
-              name: "FedEx Delivery",
-              email: "support@fedex.cöm",
-              subject: `Delivery Failed: Action Needed for ${orderId}`,
-              body: `Your package was scheduled to be delivered today.\n\nTracking number ${orderId}.`,
-              linkText: "Please rescheduled your delivery.",
-              linkUrl: `http://fedex-canada.com/schedule/${orderId}}`,
-              reasons: ["Homograph domain (fedex.cöm)", "Unencrypted HTTP link leads to the a domain that does not match the email sender's domain"]
-            },
-            {
-              id: 'phish-spotify-subscription',
-              name: "Spotify Support",
-              email: "no-reply@spotify.com",
-              subject: `Your Premium subscription is about to end`,
-              body: `Hello,\n\nWe wanted to let you know that your Premium subscription is about to expire on ${futureDateText}.\n\nAfter this date, your account will automatically switch over to our free, ad-supported service. You will still keep all of your saved music and playlists, but you will experience ads between tracks and lose the ability to listen offline.\n\nIf you want to keep enjoying uninterrupted music, offline playback, and unlimited skips, you can renew your subscription at any time.\n\nYou can review your current subscription plan via the attached document.`,
-              linkText: "Keep My Premium",
-              linkUrl: `https://spotify-support.com/account/${orderId}`,
-              reasons: ["Impersonating spotify.com domain (spotify-subscription.com)", "Link directs to a look-alike domain (spotify-support.com), not spotify.com"]
-            },
-            {
-              id: 'phish-analyst-payroll',
-              name: "Student Employment Payroll",
-              email: "payroll@school-district-pay.com",
-              subject: "Payroll Profile: Verify Direct Deposit Details",
-              body: `A routine payroll review found incomplete direct-deposit information. Confirm your bank details today to avoid a delay to your next payment.`,
-              linkText: "Verify Payroll Information",
-              linkUrl: "https://school-district-pay.com/payroll/verify",
-              reasons: ["Sender and destination use a look-alike domain, not school-district.edu", "Request asks for sensitive banking information under a deadline"]
-            },
-            {
-              id: 'phish-analyst-discord-suspicious-activity',
-              name: "Discord Support",
-              email: "support@discord.com",
-              subject: "Urgent: Suspicious activity detected on your Discord account",
-              body: `Hello User,\n\nWe detected an unauthorized login attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on ${todayDateText}. To protect your account, we have temporarily restricted your access. You must verify your identity within 24 hours to prevent permanent account suspension.\n\nIf you did not attempt this login, please click the link above immediately to secure your account and update your credentials.\n\nThe Discord Safety Team`,
-              linkText: "Verify Your Account Now",
-              linkUrl: `https://discord-support.com/login`,
-              reasons: ["Malicious URL: Hovering over the verification button reveals a lookalike domain (discord-support.com).", "Threatens permanent account suspension within a short window (24 hours)."]
-            }
-          ];
-
-          const item = getRandomScenario(analystPhishPool);
-          caseData.senderName = item.name;
-          caseData.senderEmail = item.email;
-          caseData.subject = item.subject;
-          caseData.body = item.body;
-          caseData.linkText = item.linkText;
-          caseData.linkUrl = item.linkUrl;
-          caseData.reasons = item.reasons;
-
-        } else {
-          // ROOKIE TIER: 2-3 OBVIOUS RED FLAGS
-          const rookiePhishPool = [
-            {
-              id: 'phish-rookie-discord-exe',
-              name: "Discord Moderation",
-              email: "support@d1scord-app.com",
-              subject: "URGENT: BANNED IN 15 MINUTES 4 TRADING!",
-              body: "Your account was flagged. Download and run the attached patch tool immediately to prevent the ban hammer!",
-              attachment: { name: "Discord_Fix_Utility.pdf.exe", size: "1.4 MB", type: "DOUBLE EXTENSION (DANGER)", icon: "⚠️" },
-              reasons: ["Typosquatting domain (@d1scord-app.com)", "Double Extension executable file (.pdf.exe)", "Extreme urgency threat language"]
-            },
-            {
-              id: 'phish-rookie-network-script',
-              name: "IT Network Patch",
-              email: "admin@school-distr1ct.org",
-              subject: "Mandatory Workstation Network Update",
-              body: "Execute the attached script utility to update your school laptop connectivity settings.",
-              attachment: { name: "Network_Patch_Script.vbs", size: "64 KB", type: "EXECUTABLE SCRIPT (DANGER)", icon: "⚠️" },
-              reasons: ["Raw executable script attachment (.vbs)", "Typosquatting domain (@school-distr1ct.org)"]
-            },
-            {
-              id: 'phish-rookie-free-robux',
-              name: "Roblox Rewards",
-              email: "rewards@robIox-bonus.com",
-              subject: "FREE ROBUX: Claim Your Limited-Time Reward!",
-              body: `Your account was selected for a bonus. Sign in now to claim the reward before it expires in 10 minutes.`,
-              linkText: "Claim Free Robux",
-              linkUrl: "http://roblox-bonus-prizes.com/claim",
-              reasons: ["Look-alike sender and destination domains are not roblox.com", "Unrealistic free reward and countdown pressure"]
-            },
-            {
-              id: 'phish-rookie-fake-security-update',
-              name: "School Account Security",
-              email: "security@school-distrlct-login.net",
-              subject: "URGENT: Your School Account Will Be Deleted!",
-              body: `We detected a problem with your mailbox. Open the attachment and run the included update immediately to keep your account active.`,
-              attachment: { name: "Mailbox_Update.zip.exe", size: "2.1 MB", type: "EXECUTABLE (DANGER)", icon: "⚠️" },
-              reasons: ["Impersonation domain contains a look-alike character and is not the district domain", "Executable attachment is disguised as an update", "Threatening urgency tries to rush the recipient"]
-            },
-            {
-              id: 'phish-analyst-delivery-missed',
-              name: "FedEx Delivery",
-              email: "support@fedex.cöm",
-              subject: `Delivery Failed: Action Needed for ${orderId}`,
-              body: `Your package was scheduled to be delivered today.\n\nTracking number ${orderId}.`,
-              linkText: "Please rescheduled your delivery.",
-              linkUrl: `http://fedex-canada.com/schedule/${orderId}}`,
-              reasons: ["Typosquatting domain (fedex.cöm)", "Unencrypted HTTP link leads to the a domain that does not match the email sender's domain"]
-            },
-            {
-              id: 'phish-spotify-subscription',
-              name: "Spotify",
-              email: "no-reply@spotify-subscription.com",
-              subject: `Your Premium subscription to end`,
-              body: `Hello,\n\nWe let you know you're Premium subscription expire on ${futureDateText}.\n\nAfter, you're account will automatically switch free, ad-supported service. You still keep all of you're saved music and playlists, but you will experience ads between tracks lose the ability to listen offline.\n\nIf you want to keep uninterrupted music, offline playback, and unlimited skips, you can renew you're subscription at any time.\n\nYou can review you're current subscription plan via the attached document.`,
-              linkText: "Keep Ma Premium",
-              linkUrl: `https://spotify.my.account.com/account/${orderId}`,
-              attachment: { name: `subscription-${orderId}.pdf.exe`, size: `${getRandomNum(300, 600)} KB`, type: "PDF DOCUMENT", icon: "📄" },
-              reasons: ["Impersonating spotify.com domain (spotify-subscription.com)", "Executable attachment is disguised as a PDF document", "Link directs to a look-alike domain, not spotify.com", "Multiple spelling errors in the email body text"]
-            },
-            {
-              id: 'phish-rookie-discord-suspicious-activity',
-              name: "Discord Trust & Safety",
-              email: "support@discord-security-alert.com",
-              subject: "Urgent: Suspicous activity detected on your Discord account",
-              body: `Hello User,\n\nWe detekted an unauthorized log in attempt to your Discord account from a new device in Moscow, Russia (IP: 185.220.101.4) on ${todayDateText}. Go protect your account now, cuz we have temporarily restricted your access. You must verify your identity within 24 hours to prevent permanent account suspension.\n\nIf you did not attempt this login, please click the link above immediately to secure your account and update your credentials.\n\nThe Discord Safety Team`,
-              linkText: "Verify Your Account Now",
-              linkUrl: `https://discord-app-verify-security.com/login`,
-              reasons: ["Sender Domain: The email originates from @discord-security-alert.com rather than an official domain (@discord.com or @support.discord.com).", "Threatens permanent account suspension within a short window (24 hours).", "Malicious URL: Hovering over the verification button reveals a lookalike domain (discord-app-verify-security.com)."]
-            }
-          ];
-
-          const item = getRandomScenario(rookiePhishPool);
-          caseData.senderName = item.name;
-          caseData.senderEmail = item.email;
-          caseData.subject = item.subject;
-          caseData.body = item.body;
-          caseData.linkText = item.linkText;
-          caseData.linkUrl = item.linkUrl;
-          caseData.attachment = item.attachment;
-          caseData.reasons = item.reasons;
-        }
+        pool = SCENARIOS.email.phish.rookie;
       }
 
-      return caseData;
+      const item = interpolateTemplate(getRandomScenario(pool), vars);
+      return {
+        id: `CASE-#${getRandomNum(1000, 9999)}`,
+        kind: 'email',
+        isPhish,
+        difficulty: tier.difficulty,
+        timestamp: generateEmailTimestamp(),
+        subject: item.subject,
+        senderName: item.name,
+        senderEmail: item.email,
+        body: item.body,
+        linkText: item.linkText || null,
+        linkUrl: item.linkUrl || null,
+        attachment: item.attachment || null,
+        reasons: item.reasons
+      };
     }
 
     /* ==========================================================================
@@ -1458,12 +1019,16 @@
     const STATE = {
       view: 'menu',
       gameOver: false,
+      scenariosLoaded: false,
       score: 0,
       streak: 0,
+      bestStreak: 0,
+      correctCount: 0,
       hearts: 3,
       round: 1,
       currentCase: null,
-      lastScenarioId: null,
+      recentScenarioIds: [],
+      recentQrScenarioIds: [],
       summaryTab: 'forensics', // 'forensics' or 'inspect'
       timerSecs: ROUND_TIERS[0].maxTimeSecs,
       maxTimeSecs: ROUND_TIERS[0].maxTimeSecs,
@@ -1478,6 +1043,7 @@
       modals: { summary: document.getElementById('modal-summary'), faq: document.getElementById('modal-faq'), scores: document.getElementById('modal-scores'), gameover: document.getElementById('modal-gameover') },
       stats: { header: document.getElementById('header-stats'), score: document.getElementById('stat-score'), streak: document.getElementById('stat-streak'), hearts: document.getElementById('stat-hearts') },
       timer: { text: document.getElementById('val-timer'), bar: document.getElementById('bar-timer'), tier: document.getElementById('lbl-round-tier'), caseId: document.getElementById('lbl-case-id') },
+      tierHint: { banner: document.getElementById('tier-hint-banner'), icon: document.getElementById('tier-hint-icon'), text: document.getElementById('tier-hint-text') },
       email: {
         content: document.getElementById('email-message-content'),
         channelLabel: document.getElementById('incoming-channel-label'),
@@ -1621,20 +1187,24 @@
     }
 
     function startNewGame() {
+      if (!STATE.scenariosLoaded) return;
       STATE.gameOver = false;
       STATE.score = 0;
       STATE.streak = 0;
+      STATE.bestStreak = 0;
+      STATE.correctCount = 0;
       STATE.hearts = 3;
       STATE.round = 1;
-      STATE.lastScenarioId = null;
+      STATE.recentScenarioIds = [];
+      STATE.recentQrScenarioIds = [];
       STATE.timerPaused = false;
-      lastQrScenarioId = null;
       DOM.stats.header.classList.remove('hidden');
       switchView('game');
       loadCase(STATE.round);
     }
 
     function loadCase(roundNum) {
+      const tier = getRoundTier(roundNum);
       STATE.currentCase = generateProceduralCase(roundNum);
       STATE.maxTimeSecs = getRoundMaxTime(roundNum);
       STATE.timerSecs = STATE.maxTimeSecs;
@@ -1646,10 +1216,18 @@
       DOM.timer.tier.textContent = getRoundTierName(roundNum);
       DOM.timer.caseId.textContent = STATE.currentCase.id;
 
+      if (roundNum === getRoundTierStartRound(tier) && tier.hint) {
+        DOM.tierHint.icon.textContent = tier.qrEnabled && roundNum === getRoundTierStartRound(ROUND_TIERS.find(t => t.qrEnabled)) ? '▦' : '💡';
+        DOM.tierHint.text.textContent = tier.hint;
+        DOM.tierHint.banner.classList.remove('hidden');
+      } else {
+        DOM.tierHint.banner.classList.add('hidden');
+      }
+
       const c = STATE.currentCase;
       const isQrCase = c.kind === 'qr';
       DOM.email.channelLabel.textContent = isQrCase ? '▦ SIMULATED QR NOTICE' : '📧 INCOMING MESSAGE';
-      DOM.email.timestamp.textContent = isQrCase ? 'SIMULATED SCENARIO' : 'Today, 10:42 AM';
+      DOM.email.timestamp.textContent = isQrCase ? 'SIMULATED SCENARIO' : c.timestamp;
       DOM.email.content.classList.toggle('hidden', isQrCase);
       DOM.email.actionBar.classList.toggle('hidden', isQrCase);
       DOM.qr.panel.classList.toggle('hidden', !isQrCase);
@@ -1762,7 +1340,9 @@
         sfx.playSuccess();
         basePts = SCORE_CONFIG.basePoints;
         speedPts = Math.floor(STATE.timerSecs * getRoundTier(STATE.round).speedPointsPerSecond);
+        STATE.correctCount += 1;
         STATE.streak += 1;
+        if (STATE.streak > STATE.bestStreak) STATE.bestStreak = STATE.streak;
         mult = getStreakMultiplier(STATE.streak);
 
         roundPts = Math.floor((basePts + speedPts) * mult);
@@ -1838,7 +1418,13 @@
         : (c.isPhish ? '⚠️ PHISHING THREAT' : '🛡️ LEGITIMATE SAFE EMAIL');
       const groundTruthItem = document.createElement('div');
       groundTruthItem.className = 'flex items-center gap-2 font-mono font-bold text-slate-200 border-b border-slate-800 pb-1.5';
-      groundTruthItem.innerHTML = `<span class="text-slate-500">${c.kind === 'qr' ? 'QR CASE:' : 'CLASSIFICATION:'}</span> <span>${classification}</span>`;
+      const groundTruthLabel = document.createElement('span');
+      groundTruthLabel.className = 'text-slate-500';
+      groundTruthLabel.textContent = c.kind === 'qr' ? 'QR CASE:' : 'CLASSIFICATION:';
+      const groundTruthValue = document.createElement('span');
+      groundTruthValue.textContent = classification;
+      groundTruthItem.appendChild(groundTruthLabel);
+      groundTruthItem.appendChild(groundTruthValue);
       forensicList.appendChild(groundTruthItem);
 
       if (c.kind === 'qr') {
@@ -1852,8 +1438,13 @@
       c.reasons.forEach(reason => {
         const item = document.createElement('div');
         item.className = 'flex items-start gap-2 text-slate-300';
-        const icon = c.isPhish ? '•' : '✓';
-        item.innerHTML = `<span class="${c.isPhish ? 'text-red-400 font-bold' : 'text-emerald-400 font-bold'}">${icon}</span> <span>${reason}</span>`;
+        const iconSpan = document.createElement('span');
+        iconSpan.className = c.isPhish ? 'text-red-400 font-bold' : 'text-emerald-400 font-bold';
+        iconSpan.textContent = c.isPhish ? '•' : '✓';
+        const textSpan = document.createElement('span');
+        textSpan.textContent = reason;
+        item.appendChild(iconSpan);
+        item.appendChild(textSpan);
         forensicList.appendChild(item);
       });
 
@@ -1896,14 +1487,20 @@
 
     function triggerGameOver() {
       STATE.gameOver = true;
+      const totalCases = STATE.round;
+      const accuracyPct = totalCases > 0 ? Math.round((STATE.correctCount / totalCases) * 100) : 0;
       document.getElementById('go-final-score').textContent = STATE.score.toLocaleString();
-      document.getElementById('go-cases-count').textContent = STATE.round;
+      document.getElementById('go-cases-count').textContent = totalCases;
+      document.getElementById('go-accuracy').textContent = `${accuracyPct}% (${STATE.correctCount}/${totalCases})`;
+      document.getElementById('go-best-streak').textContent = `🔥 x${STATE.bestStreak}`;
 
-      const isTopScore = STATE.highScores.length < 5 || STATE.score > (STATE.highScores[STATE.highScores.length - 1]?.score || 0);
+      STATE.highScores.sort((a, b) => b.score - a.score);
+      const isTopScore = STATE.highScores.length < 5 || STATE.score > (STATE.highScores[4]?.score || 0);
       const hsBox = document.getElementById('go-highscore-box');
       if (isTopScore && STATE.score > 0) {
         hsBox.classList.remove('hidden');
         document.getElementById('inp-initials').value = '';
+        setTimeout(() => document.getElementById('inp-initials').focus(), 50);
       } else {
         hsBox.classList.add('hidden');
       }
@@ -1975,7 +1572,9 @@
       };
       const closeScores = () => {
         DOM.modals.scores.classList.add('hidden');
-        if (STATE.view === 'game' && !STATE.gameOver && DOM.modals.summary.classList.contains('hidden')) {
+        if (STATE.gameOver) {
+          switchView('menu');
+        } else if (STATE.view === 'game' && DOM.modals.summary.classList.contains('hidden')) {
           resumeTimer();
         }
       };
@@ -1987,13 +1586,22 @@
       document.getElementById('btn-close-scores').addEventListener('click', closeScores);
       document.getElementById('btn-close-scores-bottom').addEventListener('click', returnToMenuFromScores);
 
+      // Close informational modals when clicking their backdrop
+      DOM.modals.faq.addEventListener('click', (e) => {
+        if (e.target === DOM.modals.faq) closeFaq();
+      });
+      DOM.modals.scores.addEventListener('click', (e) => {
+        if (e.target === DOM.modals.scores) closeScores();
+      });
+
       document.getElementById('btn-audio-toggle').addEventListener('click', () => {
         sfx.muted = !sfx.muted;
         document.getElementById('audio-icon').textContent = sfx.muted ? '🔇' : '🔊';
       });
 
       // HIGH SCORE SAVE FIX
-      document.getElementById('btn-save-score').addEventListener('click', () => {
+      const saveScoreBtn = document.getElementById('btn-save-score');
+      saveScoreBtn.addEventListener('click', () => {
         const inp = document.getElementById('inp-initials');
         const rawName = (inp.value.trim() || 'AAA').toUpperCase().replace(/[^A-Z]/g, '').substring(0, 3);
         const name = rawName || 'AAA';
@@ -2008,21 +1616,43 @@
         openScores();
       });
 
+      document.getElementById('inp-initials').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveScoreBtn.click();
+        }
+      });
+
       // GLOBAL KEYBOARD LISTENERS
       window.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT') return;
 
-        if (STATE.gameOver) {
-          if (STATE.view === 'menu' && e.code === 'Space') {
+        const faqOpen = !DOM.modals.faq.classList.contains('hidden');
+        const scoresOpen = !DOM.modals.scores.classList.contains('hidden');
+        const gameoverOpen = !DOM.modals.gameover.classList.contains('hidden');
+
+        if (e.code === 'Escape') {
+          if (faqOpen) { e.preventDefault(); closeFaq(); }
+          else if (scoresOpen) { e.preventDefault(); closeScores(); }
+          return;
+        }
+
+        // Prevent game shortcuts from firing underneath open FAQ / High Scores modals
+        if (faqOpen || scoresOpen) return;
+
+        if (gameoverOpen) {
+          const hsBoxHidden = document.getElementById('go-highscore-box').classList.contains('hidden');
+          if (hsBoxHidden && e.code === 'Space') {
             e.preventDefault();
+            DOM.modals.gameover.classList.add('hidden');
             startNewGame();
           }
           return;
         }
 
         if (STATE.view === 'menu') {
-          if (e.code === 'Space') { e.preventDefault(); startNewGame(); }
-        } else if (STATE.view === 'game') {
+          if (e.code === 'Space' && STATE.scenariosLoaded) { e.preventDefault(); startNewGame(); }
+        } else if (STATE.view === 'game' && !STATE.gameOver) {
           if (!DOM.modals.summary.classList.contains('hidden')) {
             if (e.code === 'Space') { e.preventDefault(); proceedToNextRound(); }
             else if (e.code === 'KeyE' || e.code === 'Tab') {
@@ -2046,6 +1676,7 @@
     window.onload = function () {
       loadHighScores();
       bindEvents();
+      loadScenarios();
     };
   </script>
 </body>
